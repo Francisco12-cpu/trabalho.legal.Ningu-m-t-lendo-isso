@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Quiz Interativo – 25 Questões + Suspense + Timer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<style>
+    body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #4b2cff, #914dff);
+        color: #fff;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: 40px auto;
+        background: rgba(255,255,255,0.08);
+        backdrop-filter: blur(12px);
+        padding: 28px;
+        border-radius: 20px;
+        box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 5px;
+    }
+
+    /* TELA INICIAL */
+    #startScreen h2 {
+        text-align: center;
+        font-size: 26px;
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+
+    .names {
+        text-align: center;
+        font-size: 22px;
+        font-weight: 900;
+        margin-bottom: 25px;
+        color: #00ffea;
+        text-shadow: 0 0 8px #000;
+        line-height: 1.6;
+    }
+
+    #startBtn {
+        display: block;
+        margin: 0 auto;
+        padding: 14px 28px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        background: #00ffb7;
+        color: #000;
+        font-size: 18px;
+        font-weight: bold;
+        transition: .3s;
+    }
+
+    #startBtn:hover { transform: scale(1.05); }
+
+    .timer {
+        font-size: 22px;
+        text-align: center;
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+
+    .question-box {
+        background: rgba(255,255,255,0.15);
+        border-radius: 15px;
+        padding: 18px;
+        margin-bottom: 20px;
+        animation: fadeIn .5s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .options label {
+        display: block;
+        margin: 10px 0;
+        padding: 10px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .options label:hover {
+        transform: scale(1.02);
+        background: rgba(255,255,255,0.3);
+    }
+
+    .feedback {
+        margin-top: 15px;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: bold;
+        font-size: 18px;
+        text-align: center;
+        animation: fadeIn .5s ease;
+    }
+
+    .correct {
+        background: rgba(0,255,145,0.28);
+        color: #00ff99;
+    }
+
+    .wrong {
+        background: rgba(255,0,80,0.28);
+        color: #ff4d7a;
+    }
+
+    .thinking {
+        background: rgba(255,255,255,0.25);
+        color: #fff;
+        animation: pulse 1s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: .8; }
+        50% { transform: scale(1.03); opacity: 1; }
+        100% { transform: scale(1); opacity: .8; }
+    }
+
+    button {
+        padding: 10px 18px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 16px;
+        margin: 5px;
+        background: #00ffb7;
+        color: #000;
+        font-weight: bold;
+        transition: .3s;
+    }
+
+    button:hover { transform: scale(1.05); }
+
+    button:disabled {
+        background: gray;
+        opacity: .6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* TELA FINAL */
+    #endScreen {
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- TELA INICIAL -->
+    <div id="startScreen">
+        <h1>📘 Quiz Interativo</h1>
+
+        <h2>Desenvolvido por:</h2>
+
+        <div class="names">
+            Francisco Audir <br>
+            Ytalo Santos <br>
+            Maglove
+        </div>
+
+        <button id="startBtn" onclick="startQuiz()">Iniciar Quiz</button>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quizArea" style="display:none;">
+        <div class="timer">⏳ Tempo: <span id="time">20</span>s</div>
+        <div id="quiz"></div>
+
+        <button onclick="prevQuestion()" id="prevBtn" disabled>⬅ Voltar</button>
+        <button onclick="nextQuestion()" id="nextBtn" disabled>Próxima ➡</button>
+    </div>
+
+    <!-- TELA FINAL -->
+    <div id="endScreen" style="display:none;"></div>
+
+</div>
+
+<script>
+/* ============================
+      PERGUNTAS
+============================ */
+const questions = [
+    "Qual cenário configuraria descumprimento da função social?",
+    "Qual mecanismo perpetuou grandes propriedades?",
+    "Cadastro e registro – alternativa correta:",
+    "Regularização fundiária no agronegócio:",
+    "Estrutura fundiária e produção:",
+    "A modernização conservadora aprofundou desigualdades porque:",
+    "Índice de Gini fundiário 0,87 indica:",
+    "Lei de Terras de 1850 perpetuou desigualdade porque:",
+    "Impactos da concentração fundiária:",
+    "Dualidade latifúndio–minifúndio:",
+    "Conflito demarcação vs expansão:",
+    "A CF/88 inovou ao:",
+    "Povos tradicionais e conservação ambiental:",
+    "Resistência frente ao agronegócio revela:",
+    "Contestação das demarcações ocorre porque:",
+    "Diferenças estruturais decorrem de:",
+    "Crescimento do agronegócio nos anos 60–70:",
+    "Agricultura familiar é estratégica porque:",
+    "Agronegócio × Agricultura familiar:",
+    "Fortalecimento histórico da agricultura familiar:",
+    "Sobreposições territoriais revelam:",
+    "Governança fundiária enfrenta:",
+    "Expansão do Matopiba:",
+    "Entrave estrutural da política agrária:",
+    "Mercado global pressiona território porque:"
+];
+
+/* ============================
+      ALTERNATIVAS
+============================ */
+const options = [
+    ["A) Terceirização precária", "B) Produtor mediano", "C) Alta mecanização", "D) Certificações"],
+    ["A) Crédito rural concentrador", "B) Lei democratizou acesso", "C) Estatuto redistribuiu terras", "D) Industrialização pulverizou"],
+    ["A) Georreferenciamento não afeta", "B) Integração SIGEF–SNCR", "C) Registro facultativo", "D) Cadastro apenas fiscal"],
+    ["A) Eleva riscos", "B) Aumenta vulnerabilidade", "C) Atrai investimentos", "D) Reduz certificações"],
+    ["A) Concentração gera diversidade", "B) Grandes monocultura / pequenos policultura", "C) Pequenos exportam", "D) Estrutura homogênea"],
+    ["A) Crédito reforçou latifúndios", "B) Subsidiou familiar", "C) Redistribuiu terras", "D) Evitou expansão"],
+    ["A) Moderada", "B) Extrema", "C) Predomínio pequenos", "D) Equidade"],
+    ["A) Legitimou posses gratuitas", "B) Acesso só via compra", "C) Reforma agrária", "D) Incentivo à ocupação"],
+    ["A) Monocultura aumenta conflitos", "B) Pequenos degradam mais", "C) Concentcentra alimentos", "D) Reduz tensões"],
+    ["A) Grandes = monocultura", "B) Grandes subsistência", "C) Baixa tecnologia", "D) Só diferença física"],
+    ["A) Disputa comunitário × mercantil", "B) Convergência mineração", "C) Baixa relevância", "D) Falta regulação"],
+    ["A) Reconhece posse tradicional", "B) Reduz conceito", "C) Privatiza titulação", "D) Extingue direitos"],
+    ["A) Manejo sustentável", "B) Troca por monoculturas", "C) Dispensa fiscalização", "D) Reduz florestas"],
+    ["A) Conflito territorial histórico", "B) Integração voluntária", "C) Sem pressão", "D) Convergência mineração"],
+    ["A) Disputa mineração/agro", "B) Aumenta lucro", "C) Reduz competitividade", "D) Procedimento burocrático"],
+    ["A) Gestão, capital e escala", "B) Clima", "C) Localização", "D) Mão de obra"],
+    ["A) Revolução Verde + crédito", "B) Reforma agrária militar", "C) Restrição mecanização", "D) Subsistência"],
+    ["A) Abastece país", "B) Exportações", "C) Insumos importados", "D) Sem relevância"],
+    ["A) Integração e desigual acesso", "B) Independência total", "C) Exportações familiares", "D) Igualdade crédito"],
+    ["A) Colônias policultoras", "B) Multinacionais estimularam", "C) Mecanização pesada", "D) Redução do pluralismo"],
+    ["A) Lacunas cartoriais", "B) Cadastro suficiente", "C) Incompatível satélites", "D) Proibição ambiental"],
+    ["A) Bases duplicadas", "B) Substitui registro", "C) Reduz monitoramento", "D) Fim dos conflitos"],
+    ["A) Avanço agroexportador no Cerrado", "B) Reflorestamento", "C) Redistribuição", "D) Redução monoculturas"],
+    ["A) Fragmentação institucional", "B) Centralização total", "C) Excesso de áreas públicas", "D) Falta crédito"],
+    ["A) Demanda redefine território", "B) Reduz expansão", "C) Logística irrelevante", "D) Povos dominam exportações"]
+];
+
+/* =========== GABARITO =========== */
+const answerKey = [
+    "A","A","B","C","B",
+    "A","B","B","A","A",
+    "A","A","A","A","A",
+    "A","A","A","A","A",
+    "A","A","A","A","A"
+];
+
+let current = 0;
+let timer = 20;
+let countdown;
+let answered = false;
+let correctCount = 0;
+let wrongCount = 0;
+
+/* TELA INICIAL */
+function startQuiz() {
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("quizArea").style.display = "block";
+    loadQuestion();
+}
+
+/* CARREGAR QUESTÃO */
+function loadQuestion() {
+    answered = false;
+    timer = 20;
+
+    document.getElementById("time").textContent = timer;
+    clearInterval(countdown);
+    startTimer();
+
+    document.getElementById("nextBtn").disabled = true;
+
+    document.getElementById("prevBtn").disabled = current === 0;
+
+    let q = document.getElementById("quiz");
+
+    q.innerHTML = `
+        <div class='question-box'>
+            <h2>${current+1}. ${questions[current]}</h2>
+            <div class='options'>
+                ${options[current].map((opt,i)=>`
+                    <label onclick="selectOption('${String.fromCharCode(65+i)}')">
+                        <input type="radio">
+                        ${opt}
+                    </label>
+                `).join("")}
+            </div>
+
+            <div id="feedback"></div>
+        </div>
+    `;
+}
+
+/* TIMER */
+function startTimer() {
+    countdown = setInterval(() => {
+        timer--;
+        document.getElementById("time").textContent = timer;
+
+        if (timer <= 0) {
+            clearInterval(countdown);
+            handleTimeout();
+        }
+    }, 1000);
+}
+
+function handleTimeout() {
+    if (answered) return;
+
+    answered = true;
+    wrongCount++;
+
+    let fb = document.getElementById("feedback");
+    fb.className = "feedback wrong";
+    fb.innerHTML = `⏰ Tempo esgotado! Correta: <b>${answerKey[current]}</b>`;
+
+    document.querySelectorAll(".options label").forEach(l => l.style.pointerEvents = "none");
+
+    document.getElementById("nextBtn").disabled = false;
+}
+
+function selectOption(selected) {
+    if (answered) return;
+
+    clearInterval(countdown);
+    answered = true;
+
+    let correct = answerKey[current];
+    let fb = document.getElementById("feedback");
+
+    fb.className = "feedback thinking";
+    fb.innerHTML = "🤔 Processando resposta...";
+
+    setTimeout(() => {
+        if (selected === correct) {
+            fb.className = "feedback correct";
+            fb.innerHTML = "✔ Acertou!";
+            correctCount++;
+        } else {
+            fb.className = "feedback wrong";
+            fb.innerHTML = `✘ Errou! Correta: <b>${correct}</b>`;
+            wrongCount++;
+        }
+
+        document.querySelectorAll(".options label").forEach(l => l.style.pointerEvents = "none");
+
+        document.getElementById("nextBtn").disabled = false;
+
+    }, 600);
+}
+
+/* NAVEGAÇÃO */
+function nextQuestion() {
+    if (current < questions.length - 1) {
+        current++;
+        loadQuestion();
+    } else {
+        finishQuiz();
+    }
+}
+
+function prevQuestion() {
+    if (current > 0) {
+        current--;
+        loadQuestion();
+    }
+}
+
+/* FINAL */
+function finishQuiz() {
+    document.getElementById("quizArea").style.display = "none";
+
+    let score = correctCount * 4;
+    let total = questions.length;
+
+    document.getElementById("endScreen").innerHTML = `
+        <h1>🎉 Resultado Final</h1>
+        <p>Acertos: <b>${correctCount}</b></p>
+        <p>Erros: <b>${wrongCount}</b></p>
+        <p>Pontuação: <b>${score}</b></p>
+        <p>Total de questões: <b>${total}</b></p>
+    `;
+
+    document.getElementById("endScreen").style.display = "block";
+}
+</script>
+
+</body>
+</html>
